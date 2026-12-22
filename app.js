@@ -112,7 +112,7 @@
     const run = loadRun();
     const runRoute = run && Store.get(run.routeId);
     $app.innerHTML = `
-      <header class="bar"><h1>NG Trasy</h1><span id="sync" class="badge"></span><button class="icon-btn" id="settings" title="Nastavenia">⚙</button></header>
+      <header class="bar home"><img class="logo" src="icons/logo-white.png" alt="NG Auto" width="91" height="28"><h1>NG Trasy</h1><span id="sync" class="badge"></span><button class="icon-btn" id="settings" title="Nastavenia">⚙</button></header>
       <main class="page">
         ${runRoute ? `<button class="btn primary big wide" id="resume">▶ Pokračovať v rozvoze ${esc(runRoute.name)} (${run.idx + 1}/${run.stopIds.length})</button>` : ""}
         <h2 class="section">Trasy</h2>
