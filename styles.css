@@ -57,6 +57,14 @@ h1 { font-size: 20px; margin: 0; }
 .badge.warn { background: #fbecd0; color: var(--warn); }
 .badge.err { background: #fadcd7; color: var(--danger); }
 
+/* vysvetlivky stavov pripojenia v nastaveniach */
+.sync-row { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; font-size: 14px; }
+.sync-row .row { margin-bottom: 6px; }
+.sync-row.cur { border: 2px solid var(--brand); }
+.sync-row .now { display: none; font-size: 12px; color: var(--ok); }
+.sync-row.cur .now { display: inline; }
+.author { font-size: 11px; }
+
 .list { display: flex; flex-direction: column; gap: 8px; }
 .empty { color: var(--muted); text-align: center; padding: 24px 8px; }
 .route-card { appearance: none; border: 1px solid var(--line); background: var(--card); border-radius: var(--radius); padding: 18px 16px;

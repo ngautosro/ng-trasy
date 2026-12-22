@@ -97,11 +97,18 @@
     updateSyncBadge();
   });
 
-  function syncText() {
-    if (Store.mode === "local") return { cls: "warn", t: "Len v tomto telefóne" };
-    return ({ connecting: { cls: "warn", t: "Pripájam…" }, online: { cls: "ok", t: "Zdieľané ✓" }, offline: { cls: "warn", t: "Offline – uloží sa neskôr" }, error: { cls: "err", t: "Chyba pripojenia" } })[Store.status] || { cls: "", t: "" };
-  }
+  // Stavy pripojenia: odznak v hornej lište a vysvetlivky v nastaveniach.
+  const SYNC_STATES = {
+    local: { cls: "warn", t: "Len v tomto telefóne", info: "Trasy sú uložené iba v tomto telefóne, ostatní ich nevidia." },
+    online: { cls: "ok", t: "Zdieľané ✓", info: "Všetko funguje. Trasy sú spoločné a každú zmenu hneď uvidia aj ostatní." },
+    connecting: { cls: "warn", t: "Pripájam…", info: "Appka sa práve pripája, zvyčajne to trvá pár sekúnd. S úpravou trás počkaj, kým sa pripojí." },
+    offline: { cls: "warn", t: "Offline – uloží sa neskôr", info: "Telefón nemá internet. Vidíš naposledy uložené trasy a tvoje zmeny sa odošlú, keď sa internet vráti." },
+    error: { cls: "err", t: "Chyba pripojenia", info: "Appka sa nevie pripojiť k spoločným trasám. Teraz trasy neupravuj, zmeny by sa mohli stratiť. Skontroluj internet, appku zavri a znova otvor." },
+  };
+  const syncKey = () => Store.mode === "local" ? "local" : Store.status;
+  function syncText() { return SYNC_STATES[syncKey()] || { cls: "", t: "" }; }
   function updateSyncBadge() {
+    document.querySelectorAll("[data-sync]").forEach((row) => row.classList.toggle("cur", row.dataset.sync === syncKey()));
     const el = document.getElementById("sync"); if (!el) return;
     const s = syncText(); el.className = "badge " + s.cls; el.textContent = s.t;
   }
@@ -643,11 +650,12 @@
 
   // ---------- NASTAVENIA ----------
   function viewSettings() {
-    const s = syncText();
+    // kým sú trasy zdieľané, stav „Len v tomto telefóne“ nastať nemôže (a naopak)
+    const states = Object.keys(SYNC_STATES).filter((k) => (k === "local") === (Store.mode === "local"));
     $app.innerHTML = `
       <header class="bar"><button class="icon-btn" id="back">←</button><h1>Nastavenia</h1></header>
       <main class="page">
-        <div class="card"><b>Ukladanie trás</b><p><span class="badge ${s.cls}">${esc(s.t)}</span></p>
+        <div class="card"><b>Ukladanie trás</b><p><span id="sync" class="badge"></span></p>
           ${Store.mode === "local" ? `<p class="muted">Trasy sú zatiaľ uložené len v tomto telefóne. Po zapojení online úložiska ich uvidia všetci.</p>` : ""}</div>
         <label class="field">Za koľko metrov od zastávky sa berie, že si na mieste
           <input class="input" id="radius" type="number" min="15" max="300" step="5" value="${settings.arriveRadius}"></label>
@@ -656,8 +664,16 @@
           <button class="btn" id="test">▶ Vyskúšať hlas</button></div>
         <div class="card"><b>Záloha</b>
           <div class="row gap"><button class="btn" id="exp">Stiahnuť zálohu</button><label class="btn">Nahrať zálohu<input type="file" id="imp" accept=".json,application/json" hidden></label></div></div>
-        <p class="muted small">NG Trasy v1.0 · mapy © OpenStreetMap · trasy OSRM</p>
+        <div class="card"><b>Informácie</b>
+          <p class="muted">Čo znamená stav pripojenia, ktorý vidíš hore na úvodnej obrazovke:</p>
+          ${states.map((k) => `
+            <div class="sync-row" data-sync="${k}">
+              <div class="row gap"><span class="badge ${SYNC_STATES[k].cls}">${esc(SYNC_STATES[k].t)}</span><b class="now">práve teraz</b></div>
+              <p>${esc(SYNC_STATES[k].info)}</p>
+            </div>`).join("")}</div>
+        <p class="muted small">NG Trasy v1.0 · mapy © OpenStreetMap · trasy OSRM<br><span class="author">Vyrobil Denis Tobias Gulis</span></p>
       </main>`;
+    updateSyncBadge();
     const $ = (q) => $app.querySelector(q);
     $("#back").onclick = () => go("#/");
     $("#radius").onchange = (e) => { const v = Math.max(15, Math.min(300, +e.target.value || 50)); settings.arriveRadius = v; saveSettings(); toast("Uložené"); };
