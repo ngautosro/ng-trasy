@@ -7,7 +7,7 @@
   let status = "local"; // local | connecting | online | offline | error
   let fsCol = null;
 
-  function emit() { listeners.forEach((fn) => { try { fn(); } catch (e) { console.error(e); } }); }
+  function emit() { [...listeners].forEach((fn) => { try { fn(); } catch (e) { console.error(e); } }); }
 
   function loadLocal() {
     try { routes = JSON.parse(localStorage.getItem(LS_KEY) || "{}") || {}; } catch { routes = {}; }
@@ -34,6 +34,8 @@
     await firebase.auth().signInAnonymously();
     fsCol = db.collection("routes");
     fsCol.onSnapshot({ includeMetadataChanges: true }, (snap) => {
+      // prázdna odpoveď bez spojenia neznamená, že trasy niekto zmazal
+      if (snap.metadata.fromCache && snap.empty && Object.keys(routes).length) { status = "offline"; emit(); return; }
       const next = {};
       snap.forEach((d) => { next[d.id] = Object.assign({}, d.data(), { id: d.id }); });
       routes = next;
