@@ -87,6 +87,7 @@
     if (view === "s" && a && b) return viewEditStop(a, b);
     if (view === "nav") return viewNav();
     if (view === "settings") return viewSettings();
+    if (view === "info") return viewInfo();
     return viewHome();
   }
   window.addEventListener("hashchange", render);
@@ -119,7 +120,7 @@
     const run = loadRun();
     const runRoute = run && Store.get(run.routeId);
     $app.innerHTML = `
-      <header class="bar home"><img class="logo" src="icons/logo-white.png" alt="NG Auto" width="91" height="28"><h1>NG Trasy</h1><span id="sync" class="badge"></span><button class="icon-btn" id="settings" title="Nastavenia">⚙</button></header>
+      <header class="bar home"><img class="logo" src="icons/logo-white.png" alt="NG Auto" width="91" height="28"><h1>NG Trasy</h1><span id="sync" class="badge"></span><span class="bar-btns"><button class="icon-btn" id="info" title="Informácie" aria-label="Informácie"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v6M12 7v.01"/></svg></button><button class="icon-btn" id="settings" title="Nastavenia" aria-label="Nastavenia">⚙</button></span></header>
       <main class="page">
         ${runRoute ? `<button class="btn primary big wide" id="resume">▶ Pokračovať v rozvoze ${esc(runRoute.name)} (${run.idx + 1}/${run.stopIds.length})</button>` : ""}
         <h2 class="section">Trasy</h2>
@@ -135,6 +136,7 @@
     updateSyncBadge();
     $app.querySelectorAll(".route-card").forEach((el) => el.addEventListener("click", () => go("#/r/" + el.dataset.id)));
     $app.querySelector("#settings").onclick = () => go("#/settings");
+    $app.querySelector("#info").onclick = () => go("#/info");
     $app.querySelector("#add").onclick = async () => {
       const name = await promptBox("Nová trasa", "", "napr. TN1");
       if (!name) return;
@@ -650,8 +652,6 @@
 
   // ---------- NASTAVENIA ----------
   function viewSettings() {
-    // kým sú trasy zdieľané, stav „Len v tomto telefóne“ nastať nemôže (a naopak)
-    const states = Object.keys(SYNC_STATES).filter((k) => (k === "local") === (Store.mode === "local"));
     $app.innerHTML = `
       <header class="bar"><button class="icon-btn" id="back">←</button><h1>Nastavenia</h1></header>
       <main class="page">
@@ -664,14 +664,6 @@
           <button class="btn" id="test">▶ Vyskúšať hlas</button></div>
         <div class="card"><b>Záloha</b>
           <div class="row gap"><button class="btn" id="exp">Stiahnuť zálohu</button><label class="btn">Nahrať zálohu<input type="file" id="imp" accept=".json,application/json" hidden></label></div></div>
-        <div class="card"><b>Informácie</b>
-          <p class="muted">Čo znamená stav pripojenia, ktorý vidíš hore na úvodnej obrazovke:</p>
-          ${states.map((k) => `
-            <div class="sync-row" data-sync="${k}">
-              <div class="row gap"><span class="badge ${SYNC_STATES[k].cls}">${esc(SYNC_STATES[k].t)}</span><b class="now">práve teraz</b></div>
-              <p>${esc(SYNC_STATES[k].info)}</p>
-            </div>`).join("")}</div>
-        <p class="muted small">NG Trasy v1.0 · mapy © OpenStreetMap · trasy OSRM<br><span class="author">Vyrobil Denis Tobias Gulis</span></p>
       </main>`;
     updateSyncBadge();
     const $ = (q) => $app.querySelector(q);
@@ -689,6 +681,26 @@
       try { const n = await Store.importJSON(await f.text()); toast(`Nahraných ${n} trás`); }
       catch (err) { toast("Chyba: " + err.message); }
     };
+  }
+
+  // ---------- INFORMÁCIE ----------
+  function viewInfo() {
+    // kým sú trasy zdieľané, stav „Len v tomto telefóne“ nastať nemôže (a naopak)
+    const states = Object.keys(SYNC_STATES).filter((k) => (k === "local") === (Store.mode === "local"));
+    $app.innerHTML = `
+      <header class="bar"><button class="icon-btn" id="back">←</button><h1>Informácie</h1></header>
+      <main class="page">
+        <div class="card"><b>Stavy pripojenia</b>
+          <p class="muted">Čo znamená stav pripojenia, ktorý vidíš hore na úvodnej obrazovke:</p>
+          ${states.map((k) => `
+            <div class="sync-row" data-sync="${k}">
+              <div class="row gap"><span class="badge ${SYNC_STATES[k].cls}">${esc(SYNC_STATES[k].t)}</span><b class="now">práve teraz</b></div>
+              <p>${esc(SYNC_STATES[k].info)}</p>
+            </div>`).join("")}</div>
+        <p class="muted small">NG Trasy v1.0 · mapy © OpenStreetMap · trasy OSRM<br><span class="author">Vyrobil Denis Tobias Gulis</span></p>
+      </main>`;
+    updateSyncBadge();
+    $app.querySelector("#back").onclick = () => go("#/");
   }
 
   // ---------- štart ----------
