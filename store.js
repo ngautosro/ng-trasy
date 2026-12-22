@@ -1,6 +1,7 @@
 // Úložisko trás: lokálne (localStorage) alebo zdieľané (Firebase Firestore).
 (function () {
   const LS_KEY = "ngtrasy.routes.v1";
+  const PEND_KEY = "ngtrasy.pending.v1";
   const listeners = new Set();
   let routes = {}; // id -> route
   let mode = "local"; // "local" | "cloud"
@@ -13,6 +14,42 @@
     try { routes = JSON.parse(localStorage.getItem(LS_KEY) || "{}") || {}; } catch { routes = {}; }
   }
   function saveLocal() { localStorage.setItem(LS_KEY, JSON.stringify(routes)); }
+
+  // Zmeny urobené bez spojenia čakajú v telefóne, kým sa neozve server (aj po zavretí appky).
+  // id -> { at: čas zmeny, route: trasa alebo null, keď bola zmazaná }
+  const sending = new Set(); // zmeny odoslané v tomto spustení, čakajú na potvrdenie
+  function loadPending() {
+    try { return JSON.parse(localStorage.getItem(PEND_KEY) || "{}") || {}; } catch { return {}; }
+  }
+  function setPending(id, change) {
+    const p = loadPending();
+    if (change) p[id] = change; else delete p[id];
+    localStorage.setItem(PEND_KEY, JSON.stringify(p));
+  }
+  function writeCloud(id, route) {
+    if (!route) return fsCol.doc(id).delete();
+    const { id: _, ...data } = route;
+    return fsCol.doc(id).set(data);
+  }
+  // Doplní čakajúce zmeny do trás zo servera. Keď tú istú trasu medzitým
+  // zmenil niekto iný, platí novšia zmena. fromServer = môžu sa odoslať.
+  function applyPending(next, fromServer) {
+    for (const [id, change] of Object.entries(loadPending())) {
+      const remote = next[id];
+      if (remote && (remote.updatedAt || 0) > change.at) {
+        if (fromServer) setPending(id, null);
+        continue;
+      }
+      if (change.route) next[id] = change.route; else delete next[id];
+      const key = id + ":" + change.at;
+      if (!fromServer || sending.has(key)) continue;
+      sending.add(key);
+      writeCloud(id, change.route).then(() => {
+        const cur = loadPending()[id];
+        if (cur && cur.at === change.at) setPending(id, null);
+      }).catch((e) => { console.error(e); status = "error"; emit(); }); // ostáva čakať na ďalšie otvorenie
+    }
+  }
 
   function loadScript(src) {
     return new Promise((res, rej) => {
@@ -38,11 +75,19 @@
       if (snap.metadata.fromCache && snap.empty && Object.keys(routes).length) { status = "offline"; emit(); return; }
       const next = {};
       snap.forEach((d) => { next[d.id] = Object.assign({}, d.data(), { id: d.id }); });
+      applyPending(next, !snap.metadata.fromCache);
       routes = next;
       saveLocal(); // záloha pre prípad výpadku
       status = snap.metadata.fromCache ? "offline" : "online";
       emit();
     }, (err) => { console.error(err); status = "error"; emit(); });
+  }
+
+  async function commit(id, route, at) {
+    const direct = mode === "cloud" && status === "online";
+    if (mode === "cloud") setPending(id, direct ? null : { at, route });
+    saveLocal(); emit();
+    if (direct) await writeCloud(id, route);
   }
 
   const Store = {
@@ -65,13 +110,11 @@
       route = JSON.parse(JSON.stringify(route));
       route.updatedAt = Date.now();
       routes[route.id] = route;
-      saveLocal(); emit();
-      if (fsCol) { const { id, ...data } = route; await fsCol.doc(id).set(data); }
+      await commit(route.id, route, route.updatedAt);
     },
     async remove(id) {
       delete routes[id];
-      saveLocal(); emit();
-      if (fsCol) await fsCol.doc(id).delete();
+      await commit(id, null, Date.now());
     },
     exportJSON() { return JSON.stringify({ app: "ngtrasy", version: 1, routes: Store.list() }, null, 2); },
     async importJSON(text) {

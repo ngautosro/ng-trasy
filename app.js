@@ -101,9 +101,9 @@
   const SYNC_STATES = {
     local: { cls: "warn", t: "Len v tomto telefóne", info: "Trasy sú uložené iba v tomto telefóne, ostatní ich nevidia." },
     online: { cls: "ok", t: "Zdieľané ✓", info: "Všetko funguje. Trasy sú spoločné a každú zmenu hneď uvidia aj ostatní." },
-    connecting: { cls: "warn", t: "Pripájam…", info: "Appka sa práve pripája, zvyčajne to trvá pár sekúnd. S úpravou trás počkaj, kým sa pripojí." },
+    connecting: { cls: "warn", t: "Pripájam…", info: "Appka sa práve pripája, zvyčajne to trvá pár sekúnd. Trasy môžeš upravovať, zmeny sa odošlú po pripojení." },
     offline: { cls: "warn", t: "Offline – uloží sa neskôr", info: "Telefón nemá internet. Vidíš naposledy uložené trasy a tvoje zmeny sa odošlú, keď sa internet vráti." },
-    error: { cls: "err", t: "Chyba pripojenia", info: "Appka sa nevie pripojiť k spoločným trasám. Teraz trasy neupravuj, zmeny by sa mohli stratiť. Skontroluj internet, appku zavri a znova otvor." },
+    error: { cls: "err", t: "Chyba pripojenia", info: "Appka sa nevie pripojiť k spoločným trasám. Tvoje zmeny ostanú uložené v tomto telefóne a odošlú sa po pripojení. Skontroluj internet, appku zavri a znova otvor." },
   };
   const syncKey = () => Store.mode === "local" ? "local" : Store.status;
   function syncText() { return SYNC_STATES[syncKey()] || { cls: "", t: "" }; }
