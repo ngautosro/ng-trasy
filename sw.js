@@ -1,5 +1,5 @@
 // Offline cache pre samotnú appku (mapy a trasy idú vždy z internetu).
-const CACHE = "ngtrasy-v2";
+const CACHE = "ngtrasy-v3";
 const SHELL = ["./", "index.html", "styles.css", "config.js", "store.js", "nav.js", "app.js",
   "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png",
   "vendor/leaflet/leaflet.js", "vendor/leaflet/leaflet.css"];
