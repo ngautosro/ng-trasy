@@ -380,7 +380,17 @@
     cleanup.push(() => document.body.classList.remove("navmode"));
     const run = loadRun();
     const route = run && Store.get(run.routeId);
-    if (!run || !route) { saveRun(null); return go("#/"); }
+    if (!run) return go("#/");
+    if (!route) {
+      // trasu naozaj niekto zmazal
+      if (Store.mode === "local" || Store.status === "online") { saveRun(null); return go("#/"); }
+      // trasy sa ešte len načítavajú: rozvoz nerušiť, počkať na ne
+      $app.innerHTML = `<header class="bar"><button class="icon-btn" id="back">←</button><h1>Rozvoz</h1></header>
+        <main class="page"><p class="empty">Načítavam rozvoz…</p></main>`;
+      $app.querySelector("#back").onclick = () => go("#/");
+      cleanup.push(Store.onChange(render));
+      return;
+    }
     const stopById = (id) => route.stops.find((s) => s.id === id);
     run.stopIds = run.stopIds.filter((id) => stopById(id)); // zmazané zastávky preskoč
     if (run.idx >= run.stopIds.length) return finished();
@@ -666,7 +676,7 @@
   }
 
   // ---------- štart ----------
+  Store.init(); // hneď načíta trasy uložené v telefóne, až potom sa kreslí obrazovka
   render();
-  Store.init();
   if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
 })();
