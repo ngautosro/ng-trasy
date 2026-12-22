@@ -8,6 +8,7 @@ const PREFIX = "ngtrasy-app-";
 const META = "ngtrasy-meta";
 const SHELL = ["index.html", "styles.css", "config.js", "store.js", "nav.js", "app.js",
   "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png",
+  "icons/logo-maskable-192.png", "icons/logo-maskable-512.png", "icons/logo-apple-180.png",
   "vendor/leaflet/leaflet.js", "vendor/leaflet/leaflet.css"];
 const abs = (f) => new URL(f, self.registration.scope).href;
 const SHELL_URLS = new Set(SHELL.map(abs));
