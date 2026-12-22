@@ -200,7 +200,7 @@
         L.marker([s.lat, s.lng], { icon: numIcon(i + 1, on ? "" : "off") }).addTo(layer);
         if (on) pts.push([s.lat, s.lng]);
       });
-      if (pts.length > 1) L.polyline(pts, { color: "#1d6fd8", weight: 3, dashArray: "6 6", opacity: 0.7 }).addTo(layer);
+      if (pts.length > 1) L.polyline(pts, { color: "#218340", weight: 3, dashArray: "6 6", opacity: 0.7 }).addTo(layer);
       return pts;
     }
     const pts = drawMini();
@@ -502,7 +502,7 @@
         geom = g; announced = {}; offCount = 0;
         if (line) map.removeLayer(line);
         if (lineDone) { map.removeLayer(lineDone); lineDone = null; }
-        line = L.polyline(g.coords, { color: "#1d6fd8", weight: 7, opacity: 0.85 }).addTo(map);
+        line = L.polyline(g.coords, { color: "#218340", weight: 7, opacity: 0.85 }).addTo(map);
         update();
       } catch (e) {
         if (e.name === "AbortError") return;
@@ -533,7 +533,7 @@
 
       // prejdená časť trasy šedou
       const passed = geom.coords.slice(0, pr.seg + 1).concat([[fix.lat, fix.lng]]);
-      if (lineDone) lineDone.setLatLngs(passed); else lineDone = L.polyline(passed, { color: "#8a96a8", weight: 7, opacity: 0.9 }).addTo(map);
+      if (lineDone) lineDone.setLatLngs(passed); else lineDone = L.polyline(passed, { color: "#8d938f", weight: 7, opacity: 0.9 }).addTo(map);
 
       const remain = Math.max(0, geom.total - pr.along);
       const remainSec = geom.total ? geom.duration * (remain / geom.total) : 0;
@@ -565,8 +565,8 @@
       fix = { lat: p.coords.latitude, lng: p.coords.longitude, acc: p.coords.accuracy || 999, speed: p.coords.speed, heading: p.coords.heading };
       const ll = [fix.lat, fix.lng];
       const rot = fix.heading != null && !isNaN(fix.heading) && (fix.speed || 0) > 1 ? fix.heading : null;
-      const icon = L.divIcon({ className: "me-marker", html: rot != null ? `<svg class="me-arrow" viewBox="0 0 36 36" style="transform:rotate(${rot}deg)"><path d="M18 3 L31 32 L18 25 L5 32 Z" fill="#1d6fd8" stroke="#fff" stroke-width="3" stroke-linejoin="round"/></svg>` : `<div class="me-dot"></div>`, iconSize: [36, 36], iconAnchor: [18, 18] });
-      if (!me) { me = L.marker(ll, { icon, zIndexOffset: 2000, interactive: false }).addTo(map); accCircle = L.circle(ll, { radius: fix.acc, weight: 0, fillOpacity: 0.12 }).addTo(map); }
+      const icon = L.divIcon({ className: "me-marker", html: rot != null ? `<svg class="me-arrow" viewBox="0 0 36 36" style="transform:rotate(${rot}deg)"><path d="M18 3 L31 32 L18 25 L5 32 Z" fill="#218340" stroke="#fff" stroke-width="3" stroke-linejoin="round"/></svg>` : `<div class="me-dot"></div>`, iconSize: [36, 36], iconAnchor: [18, 18] });
+      if (!me) { me = L.marker(ll, { icon, zIndexOffset: 2000, interactive: false }).addTo(map); accCircle = L.circle(ll, { radius: fix.acc, color: "#218340", weight: 0, fillOpacity: 0.12 }).addTo(map); }
       else { me.setLatLng(ll); me.setIcon(icon); accCircle.setLatLng(ll); accCircle.setRadius(fix.acc); }
       if (first) {
         const s = target();
