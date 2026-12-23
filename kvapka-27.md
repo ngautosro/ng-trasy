@@ -1,1 +1,1 @@
-[otvoriť](https://console.firebase.google.com/project/ng-trasy/authentication/users)
+[https://ngautosro.github.io/ng-trasy/](https://ngautosro.github.io/ng-trasy/)
