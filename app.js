@@ -136,7 +136,7 @@
       <header class="bar"><img class="logo" src="icons/logo-white.png" alt="NG Auto" width="91" height="28"><h1>NG Trasy</h1></header>
       <main class="page"><form class="card code-form" id="code-form">
         <label class="field" for="code"><b>Zadaj firemný kód</b></label>
-        <p class="muted">Stačí raz, telefón si ho zapamätá. Kód ti dá vedúci.</p>
+        <p class="muted">Stačí raz, telefón si ho zapamätá.</p>
         <input class="input" id="code" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go">
         <p class="code-err" id="code-err" role="alert"></p>
         <button class="btn primary big wide" id="code-ok">Pokračovať</button>
