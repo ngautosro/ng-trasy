@@ -12,6 +12,10 @@ window.NG_CONFIG = {
     appId: "1:236056373198:web:afa812c21305ecbbe7ad9f"
   },
 
+  // Spoločný účet vo Firebase, ktorým sa appka prihlási po zadaní firemného kódu.
+  // Kód je heslo tohto účtu a nastavuje sa len vo Firebase. NIKDY ho nepíš sem, súbor je verejný.
+  accountEmail: "vodici@ng-trasy.firebaseapp.com",
+
   // Server, ktorý počíta trasu po cestách (bezplatný verejný OSRM server).
   osrmUrl: "https://router.project-osrm.org",
   // Vyhľadávanie adries (OpenStreetMap Nominatim).
