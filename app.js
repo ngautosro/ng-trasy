@@ -82,6 +82,7 @@
     cleanup = [];
     const parts = location.hash.replace(/^#\/?/, "").split("/").filter(Boolean);
     const [view, a, b] = parts;
+    if (gated(view)) return viewCode();
     if (view === "r" && a) return viewRoute(a);
     if (view === "e" && a) return viewEditRoute(a);
     if (view === "s" && a && b) return viewEditStop(a, b);
@@ -91,8 +92,16 @@
     return viewHome();
   }
   window.addEventListener("hashchange", render);
+  // Bez firemného kódu sa trasy neukážu. Rozbehnutý rozvoz sa však nepreruší, kód si appka vypýta po ňom.
+  function gated(view) {
+    const run = view === "nav" && loadRun();
+    return Store.needCode && !(run && Store.get(run.routeId));
+  }
   Store.onChange(() => {
     const v = location.hash.replace(/^#\/?/, "").split("/")[0];
+    const shown = !!document.getElementById("code");
+    if (gated(v)) { if (!shown && v !== "s") render(); return; } // rozpísanú zastávku nezahodiť
+    if (shown) return render();
     if (v === "" || v === "r") render();
     else if (v === "e" && !(document.activeElement && document.activeElement.tagName === "INPUT")) render();
     updateSyncBadge();
@@ -112,6 +121,37 @@
     document.querySelectorAll("[data-sync]").forEach((row) => row.classList.toggle("cur", row.dataset.sync === syncKey()));
     const el = document.getElementById("sync"); if (!el) return;
     const s = syncText(); el.className = "badge " + s.cls; el.textContent = s.t;
+  }
+
+  // ---------- FIREMNÝ KÓD ----------
+  const CODE_ERRORS = {
+    wrong: "Tento kód nie je správny. Skús ho zadať znova.",
+    many: "Príliš veľa pokusov. Počkaj pár minút a skús to znova.",
+    offline: "Nedá sa pripojiť. Skontroluj internet a skús to znova.",
+    denied: "Kód je správny, ale databáza appku nepustila. Treba skontrolovať pravidlá vo Firebase.",
+    error: "Kód sa nepodarilo overiť. Skús to o chvíľu znova.",
+  };
+  function viewCode() {
+    $app.innerHTML = `
+      <header class="bar"><img class="logo" src="icons/logo-white.png" alt="NG Auto" width="91" height="28"><h1>NG Trasy</h1></header>
+      <main class="page"><form class="card code-form" id="code-form">
+        <label class="field" for="code"><b>Zadaj firemný kód</b></label>
+        <p class="muted">Stačí raz, telefón si ho zapamätá. Kód ti dá vedúci.</p>
+        <input class="input" id="code" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go">
+        <p class="code-err" id="code-err" role="alert"></p>
+        <button class="btn primary big wide" id="code-ok">Pokračovať</button>
+      </form></main>`;
+    const $ = (q) => $app.querySelector(q);
+    $("#code-form").onsubmit = async (e) => {
+      e.preventDefault();
+      const code = $("#code").value.replace(/\s+/g, "");
+      if (!code) return $("#code").focus();
+      const btn = $("#code-ok"), err = $("#code-err");
+      btn.disabled = true; btn.textContent = "Overujem…"; err.textContent = "";
+      const result = await Store.login(code);
+      if (result === "ok") return toast("Kód je správny, telefón si ho zapamätal");
+      btn.disabled = false; btn.textContent = "Pokračovať"; err.textContent = CODE_ERRORS[result];
+    };
   }
 
   // ---------- HOME ----------

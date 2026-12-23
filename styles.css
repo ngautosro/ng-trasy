@@ -67,6 +67,13 @@ h1 { font-size: 20px; margin: 0; }
 .sync-row.cur .now { display: inline; }
 .author { font-size: 11px; }
 
+/* zadanie firemného kódu */
+.code-form { display: flex; flex-direction: column; gap: 12px; margin-top: 24px; }
+.code-form p { margin: 0; }
+.code-form .input { font-size: 22px; text-align: center; letter-spacing: .08em; }
+.code-err { color: var(--danger); font-weight: 600; }
+.code-err:empty { display: none; }
+
 .list { display: flex; flex-direction: column; gap: 8px; }
 .empty { color: var(--muted); text-align: center; padding: 24px 8px; }
 .route-card { appearance: none; border: 1px solid var(--line); background: var(--card); border-radius: var(--radius); padding: 18px 16px;
