@@ -1,1 +1,1 @@
-[https://ngautosro.github.io/ng-trasy/](https://ngautosro.github.io/ng-trasy/)
+[https://trasy.ngauto.sk/](https://trasy.ngauto.sk/)

@@ -24,3 +24,5 @@ Kým sú v databáze staré pravidlá (`request.auth != null`), appka si kód ne
 
 ## Hosting
 Appka musí bežať cez https (kvôli GPS). Stačí ľubovoľný statický hosting: GitHub Pages, Netlify, Firebase Hosting.
+
+Appka beží na https://trasy.ngauto.sk/ cez GitHub Pages. Doména: DNS záznam `CNAME trasy -> ngautosro.github.io` a súbor `CNAME` v tomto repozitári (nemazať, inak adresa prestane fungovať). Stará adresa https://ngautosro.github.io/ng-trasy/ presmeruje na novú.
